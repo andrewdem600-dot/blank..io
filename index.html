@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NeoArcade</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Modern styling -->
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #1d1d1d, #000000);
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: #101010;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+        }
+
+        header h1 {
+            font-size: 48px;
+            letter-spacing: 2px;
+            color: cyan;
+            text-shadow: 0 0 10px cyan;
+        }
+
+        /* Game button styles */
+        .games-menu {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .game-btn {
+            padding: 12px 22px;
+            background: #111;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 1px solid cyan;
+            box-shadow: 0 0 8px cyan;
+        }
+
+        .game-btn:hover {
+            background: cyan;
+            color: #000;
+            box-shadow: 0 0 20px cyan;
+        }
+
+        /* Game container */
+        .game-box {
+            margin: 30px auto;
+            width: 90%;
+            max-width: 1000px;
+            padding: 20px;
+            background: #111;
+            border-radius: 15px;
+            display: none;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.3);
+            animation: fade 0.4s ease;
+        }
+
+        iframe {
+            width: 100%;
+            height: 650px;
+            border: none;
+            border-radius: 10px;
+        }
+
+        @keyframes fade {
+            from {opacity: 0; transform: translateY(20px);}
+            to {opacity: 1; transform: translateY(0);}
+        }
+    </style>
+
+    <script>
+        function showGame(id) {
+            document.querySelectorAll(".game-box").forEach(g => g.style.display = "none");
+            document.getElementById(id).style.display = "block";
+        }
+    </script>
+</head>
+<body>
+
+<header>
+    <h1>NeoArcade</h1>
+</header>
+
+<!-- Game Menu -->
+<div class="games-menu">
+    <div class="game-btn" onclick="showGame('custom')">Cube Runner (Custom)</div>
+    <div class="game-btn" onclick="showGame('snake')">Snake</div>
+    <div class="game-btn" onclick="showGame('pong')">Pong</div>
+    <div class="game-btn" onclick="showGame('2048')">2048</div>
+    <div class="game-btn" onclick="showGame('brick')">Brick Breaker</div>
+</div>
+
+<!-- Games -->
+
+<!-- Custom Game: Cube Runner -->
+<div class="game-box" id="custom" style="display:block">
+    <h2>Cube Runner</h2>
+    <canvas id="cubeGame" width="900" height="500" style="background:#000; border-radius:10px;"></canvas>
+</div>
+
+<!-- Snake -->
+<div class="game-box" id="snake">
+    <h2>Snake</h2>
+    <iframe src="https://retro-snake.netlify.app/"></iframe>
+</div>
+
+<!-- Pong -->
+<div class="game-box" id="pong">
+    <h2>Pong</h2>
+    <iframe src="https://pong-2d.netlify.app/"></iframe>
+</div>
+
+<!-- 2048 -->
+<div class="game-box" id="2048">
+    <h2>2048</h2>
+    <iframe src="https://play2048.co/"></iframe>
+</div>
+
+<!-- Brick Breaker -->
+<div class="game-box" id="brick">
+    <h2>Brick Breaker</h2>
+    <iframe src="https://brick-breaker-game.netlify.app/"></iframe>
+</div>
+
+<!-- Custom Game Script -->
+<script>
+    const canvas = document.getElementById("cubeGame");
+    const ctx = canvas.getContext("2d");
+
+    let player = { x: 100, y: 220, size: 40, speed: 6 };
+    let obstacles = [];
+    let frame = 0;
+
+    document.addEventListener("keydown", e => {
+        if (e.key === "ArrowUp") player.y -= player.speed * 2;
+        if (e.key === "ArrowDown") player.y += player.speed * 2;
+    });
+
+    function spawnObstacle() {
+        obstacles.push({
+            x: 900,
+            y: Math.random() * 460,
+            size: 40,
+            speed: 5 + Math.random() * 4
+        });
+    }
+
+    function update() {
+        frame++;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Player
+        ctx.fillStyle = "cyan";
+        ctx.fillRect(player.x, player.y, player.size, player.size);
+
+        // Obstacles
+        if (frame % 50 === 0) spawnObstacle();
+
+        obstacles.forEach((o, i) => {
+            o.x -= o.speed;
+            ctx.fillStyle = "red";
+            ctx.fillRect(o.x, o.y, o.size, o.size);
+
+            // Collision
+            if (
+                player.x < o.x + o.size &&
+                player.x + player.size > o.x &&
+                player.y < o.y + o.size &&
+                player.y + player.size > o.y
+            ) {
+                alert("Game Over! Refresh to try again.");
+                obstacles = [];
+            }
+        });
+
+        requestAnimationFrame(update);
+    }
+
+    update();
+</script>
+
+</body>
+</html>
